@@ -1,5 +1,6 @@
 package bundletar
-import ("os"; "path/filepath")
+import ("errors"; "os"; "path/filepath")
+var ErrClosed = errors.New("already closed")
 type Writer struct { f *os.File; closed bool }
 func Create(dir string) (*Writer, error) {
 	f, err := os.Create(filepath.Join(dir, "bundle"))
@@ -8,8 +9,8 @@ func Create(dir string) (*Writer, error) {
 }
 func (w *Writer) Write(p []byte) (int, error) { return w.f.Write(p) }
 func (w *Writer) Close() error {
-	if w.closed { return nil }
-	_ = w.f.Close()
+	if w.closed { return ErrClosed }
+	err := w.f.Close()
 	w.closed = true
-	return nil
+	return err
 }
